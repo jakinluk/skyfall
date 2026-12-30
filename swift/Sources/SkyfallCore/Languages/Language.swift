@@ -27,6 +27,9 @@ public struct Language: Sendable {
     let clicks: ClickWords
     /// Asking where a control is, without pressing it.
     var pointing: PointWords?
+    /// What kind of control is asked for, said before its name: "przycisk
+    /// Zapisz" is the one labelled "Zapisz".
+    var controlKinds: [String] = []
     /// How a name written in this language's letters sounds (Sounds.swift);
     /// nil for Latin letters, which app names have anyway.
     var sounds: (@Sendable (_ name: String) -> String?)?

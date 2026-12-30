@@ -53,6 +53,14 @@ struct ClickWords: Sendable {
 }
 
 extension Language {
+    /// The name after the kind of control in a point target: "przycisk zapisz"
+    /// is "zapisz", with or without quotes. nil when it starts with no kind.
+    static func withoutControlKind(_ target: String) -> String? {
+        let text = target.lowercased()
+        guard let kind = all.lazy.flatMap(\.controlKinds).first(where: { text.hasPrefix($0 + " ") }) else { return nil }
+        return target.dropFirst(kind.count).trimmingCharacters(in: CharacterSet(charactersIn: " \"'„”“«»"))
+    }
+
     /// What a request in any language asks to click: "저장 버튼을 눌러줘" is "저장".
     static func clickTarget(_ request: String) -> String? {
         all.lazy.compactMap { $0.clicks.target(in: request) }.first

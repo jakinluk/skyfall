@@ -43,6 +43,12 @@ extension Language {
             before: CommandWords.each(["kliknij", "kliknąć", "kliknac", "klik"], ["na", "w", ""]),
             kinds: ["przycisk", "guzik", "link", "zakładkę", "zakladke", "kartę", "karte"]
         ),
+        // As said after "gdzie jest" and after "wskaż". "Link" is a stop word
+        // already, and a request with "pole" is left to the model (`fields`).
+        controlKinds: typed([
+            "przycisk", "guzik", "odnośnik", "zakładka", "zakładkę", "karta", "kartę", "ikona", "ikonę",
+            "ikonka", "ikonkę", "przełącznik", "opcja", "opcję", "pozycja", "pozycję", "checkbox",
+        ]),
         safety: SafetyWords(
             acts: [
                 // "Ostatnio usunięte" is a folder: whole words.

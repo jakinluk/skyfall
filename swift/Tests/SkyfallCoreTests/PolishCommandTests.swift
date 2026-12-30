@@ -117,6 +117,49 @@ import Testing
         #expect(parseRequest(said) == nil)
     }
 
+    /// The label pointed at, or how it ended without one.
+    private func pointed(_ said: String, _ labels: [String]) -> String? {
+        let elements = labels.map {
+            Element(id: "?", role: "AXButton", label: $0, x: 100, y: 100, width: 80, height: 20, enabled: true)
+        }
+        guard case .single(.point(let target))? = parseRequest(said) else { return nil }
+        let plan = guidancePlan(target: target, elements: elements, highlight: false)
+        guard case .point(let element, _, _, _)? = plan?.steps.first else { return plan?.note }
+        return element?.label
+    }
+
+    @Test("What kind of control it is comes before its name, which is looked for alone", arguments: [
+        "gdzie jest przycisk Archiwum", "Gdzie jest guzik archiwum?", "gdzie jest link Archiwum", "gdzie jest odnośnik Archiwum",
+        "gdzie jest zakładka Archiwum", "gdzie jest karta Archiwum", "gdzie jest ikona Archiwum", "gdzie jest ikonka Archiwum",
+        "gdzie jest opcja Archiwum", "gdzie jest pozycja Archiwum", "gdzie jest checkbox Archiwum",
+        "gdzie jest przełącznik Archiwum", "gdzie jest przelacznik Archiwum", "gdzie jest przycisk „Archiwum”",
+        "wskaż zakładkę Archiwum", "wskaz zakladke Archiwum", "wskaż kartę Archiwum", "wskaż ikonę Archiwum",
+        "pokaż mi, gdzie jest przycisk Archiwum",
+    ])
+    func controlKinds(said: String) {
+        #expect(pointed(said, ["Odpowiedz", "Archiwum"]) == "Archiwum")
+    }
+
+    @Test("Without the kind the name must be a whole label, and a label that has the word goes first")
+    func controlKindsAreExact() {
+        #expect(pointed("gdzie jest przycisk pisz", ["Zapisz"]) == "point miss")
+        #expect(pointed("gdzie jest przyciskanie", ["anie"]) == "point miss")
+        #expect(pointed("gdzie jest karta pokładowa", ["Pokładowa", "Karta pokładowa"]) == "Karta pokładowa")
+        #expect(pointed("gdzie jest przycisk Zapisz", ["Zapisz", "Zapisz"]) == "point ambiguous")
+    }
+
+    @Test("A verb or a kind of control in English is part of the name after a Polish kind", arguments: [
+        ("gdzie jest przycisk Open File", ["File", "Open File"], "Open File"),
+        ("gdzie jest przycisk Tab Groups", ["Groups", "Tab Groups"], "Tab Groups"),
+        ("gdzie jest przycisk Kopiuj link", ["Kopiuj", "Kopiuj link"], "Kopiuj link"),
+        ("gdzie jest przycisk Add Item", ["Add", "Add Item"], "Add Item"),
+        ("gdzie jest przycisk Open File", ["File"], "point miss"),
+        ("gdzie jest przycisk Kopiuj link", ["Kopiuj"], "point miss"),
+    ])
+    func controlNamesStayWhole(said: String, labels: [String], expected: String) {
+        #expect(pointed(said, labels) == expected)
+    }
+
     @Test("English and Spanish requests are not read as Polish ones")
     func others() throws {
         func requests(_ file: String, _ list: String, _ key: String) throws -> [String] {
@@ -141,7 +184,8 @@ import Testing
     func lists() {
         let commands = Language.polish.commands
         #expect(commands.repeated.isEmpty, "\(commands.repeated)")
-        for phrase in Array(commands.whole.keys) + commands.starts.map(\.said) + commands.openings + commands.endings {
+        for phrase in Array(commands.whole.keys) + commands.starts.map(\.said) + commands.openings + commands.endings
+            + Language.polish.controlKinds {
             #expect(phrase == phrase.lowercased().precomposedStringWithCanonicalMapping && !phrase.contains("  "), "\(phrase)")
         }
         for english in Set(commands.whole.values) { #expect(parseRequest(english) != nil, "\(english)") }

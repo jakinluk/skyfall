@@ -641,6 +641,10 @@ func guidancePlan(target: String, elements: [Element], highlight: Bool) -> Insta
     }
     // "Where is the Plugins button": no label carries the word "button". The
     // name alone must be a label: "save" inside "Autosave" is another control.
+    // After "przycisk" all is the name: "Open File" is not the File menu.
+    if fuzzy.isEmpty, let name = Language.withoutControlKind(target) {
+        fuzzy = ruleMatches(elements, phrase: normalizeLabel(name))
+    }
     if fuzzy.isEmpty, let name = withoutControlKind(target) { fuzzy = named(name) }
     guard fuzzy.count == 1 else {
         if fuzzy.isEmpty {

@@ -4,6 +4,8 @@
 
 - **Fix:** "Make this window half as wide" says that Skyfall can't resize a window by an
   amount, instead of clicking the zoom button, which made it full screen.
+- **Fix:** In Polish, "Gdzie jest przycisk Archiwum" points at the button called "Archiwum"
+  instead of saying that it is not on the screen. The same goes for "karta", "ikona" and others.
 
 ## 0.4.1 — 2026-12-29
 
